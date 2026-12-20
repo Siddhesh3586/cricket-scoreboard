@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoreDost — Cricket Scoreboard | Har ball, hisaab pakka</title>
+<meta name="description" content="ScoreDost is a free ball-by-ball cricket scoreboard: live score, overs, run rate, chase calculator, over-by-over chart, undo and saved matches — right in your browser.">
+<meta property="og:title" content="ScoreDost — Cricket Scoreboard">
+<meta property="og:description" content="Har ball, hisaab pakka. Ball-by-ball scoring, chase math and over charts for gully to T20 matches.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23b4232a'/%3E%3Cpath d='M18 8 Q32 32 18 56 M46 8 Q32 32 46 56' stroke='%23fff7e6' stroke-width='3' fill='none' stroke-dasharray='4 4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="ScoreDost home">
+    <svg class="ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#b4232a"/><path d="M18 8 Q32 32 18 56 M46 8 Q32 32 46 56" stroke="#fff7e6" stroke-width="3" fill="none" stroke-dasharray="4 4"/></svg>
+    <span>Score<em>Dost</em></span>
+  </a>
+  <span class="live-pill" id="livePill"><i></i> Match live</span>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="kicker">Gully · Tape-ball · T20 · ODI</p>
+    <h1>Har ball,<br><span>hisaab pakka.</span></h1>
+    <p class="sub">Apne match ka scoreboard khud chalao — har ball dabao, run rate, chase ka hisaab aur over-by-over chart apne aap banta jayega.</p>
+  </section>
+
+  <section class="setup card reveal" aria-label="Match setup">
+    <div class="setup-grid">
+      <label>Team A (pehle batting)
+        <input id="teamA" type="text" value="Mumbai XI" maxlength="24" autocomplete="off">
+      </label>
+      <label>Team B
+        <input id="teamB" type="text" value="Delhi XI" maxlength="24" autocomplete="off">
+      </label>
+      <label>Overs per side
+        <select id="oversLimit">
+          <option value="5">5 overs</option>
+          <option value="10" selected>10 overs</option>
+          <option value="20">20 overs (T20)</option>
+          <option value="50">50 overs (ODI)</option>
+        </select>
+      </label>
+      <button class="btn ghost" id="newMatch" type="button">↺ Naya match</button>
+    </div>
+  </section>
+
+  <section class="board reveal" aria-label="Live scoreboard">
+    <div class="board-top">
+      <div>
+        <p class="innings-label" id="inningsLabel">Pehli innings</p>
+        <h2 id="battingTeam">Mumbai XI</h2>
+      </div>
+      <div class="score-wrap">
+        <div class="score" id="score" aria-live="polite">0/0</div>
+        <p class="overs" id="oversText">0.0 overs</p>
+      </div>
+    </div>
+
+    <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+    <p class="status" id="statusText" aria-live="polite">Pehli ball daalo — scoring shuru karo.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="crr">0.00</b><span>Run rate</span></div>
+      <div class="stat"><b id="rrr">—</b><span>Chahiye / over</span></div>
+      <div class="stat"><b id="projected">0</b><span>Projected</span></div>
+      <div class="stat"><b id="boundaries">0×4 · 0×6</b><span>Boundaries</span></div>
+      <div class="stat"><b id="extras">0</b><span>Extras</span></div>
+      <div class="stat"><b id="ballsLeft">60</b><span>Balls bache</span></div>
+    </div>
+
+    <div class="this-over">
+      <span class="this-over-label">Is over</span>
+      <div class="balls" id="thisOver"><span class="ball-chip empty">—</span></div>
+    </div>
+  </section>
+
+  <section class="pad card reveal" aria-label="Ball by ball scoring">
+    <h3>Ball dabao</h3>
+    <div class="pad-grid">
+      <button type="button" class="ball-btn" data-ball="0">0<small>dot</small></button>
+      <button type="button" class="ball-btn" data-ball="1">1<small>single</small></button>
+      <button type="button" class="ball-btn" data-ball="2">2<small>double</small></button>
+      <button type="button" class="ball-btn" data-ball="3">3<small>teen</small></button>
+      <button type="button" class="ball-btn four" data-ball="4">4<small>chauka!</small></button>
+      <button type="button" class="ball-btn six" data-ball="6">6<small>chhakka!</small></button>
+      <button type="button" class="ball-btn wicket" data-ball="W">W<small>wicket</small></button>
+      <button type="button" class="ball-btn extra" data-ball="WD">WD<small>wide +1</small></button>
+      <button type="button" class="ball-btn extra" data-ball="NB">NB<small>no-ball +1</small></button>
+    </div>
+    <div class="pad-actions">
+      <button class="btn ghost" id="undo" type="button" disabled>← Undo ball</button>
+      <button class="btn primary" id="endInnings" type="button">Innings khatm →</button>
+    </div>
+    <p class="hint">Keyboard: 0–4, 6, W, D (wide), N (no-ball), U (undo)</p>
+  </section>
+
+  <section class="card reveal" aria-label="Over by over chart">
+    <div class="card-head">
+      <h3>Over-by-over</h3>
+      <span class="chip" id="chartNote">Har bar = ek over ke runs</span>
+    </div>
+    <div class="chart" id="chart"><p class="empty">Abhi koi over nahi hua. Pehli ball ke baad chart yahin banega.</p></div>
+    <div class="timeline-wrap">
+      <h4>Ball timeline</h4>
+      <div class="balls timeline" id="timeline"><span class="empty">—</span></div>
+    </div>
+  </section>
+
+  <section class="card reveal" aria-label="Match summary and history">
+    <div class="card-head">
+      <h3>Match summary</h3>
+      <button class="btn ghost small" id="copySummary" type="button">Copy karo</button>
+    </div>
+    <p class="summary" id="summary">Match shuru hote hi summary yahan dikhegi.</p>
+    <div class="pad-actions">
+      <button class="btn primary" id="saveMatch" type="button">Match save karo</button>
+    </div>
+    <h4 class="saved-head">Saved matches</h4>
+    <div id="savedList"><p class="empty">Abhi koi saved match nahi. Match khatm karke save karo, yahan history banegi.</p></div>
+  </section>
+
+  <footer class="reveal">
+    <p>ScoreDost — scoring tumhare browser mein hi rehti hai (localStorage), koi server nahi, koi fake live feed nahi.</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
