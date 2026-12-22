@@ -1,4 +1,4 @@
-# ScoreDost — Cricket Scoreboard
+# CricketScore Pro — Cricket Scoreboard
 
 **Har ball, hisaab pakka.**
 
